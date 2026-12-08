@@ -1,0 +1,13 @@
+# Paper:       Ins and Outs in Economies with Informality: Measuring Labor Market Flows without Panel Data
+# Author:      Mauricio M. Tejada
+# Institution: Universidad Diego Portales
+# Date:        December 4, 2026
+
+# Microdata and everything the scripts generate
+data/
+
+# Python and system files
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
