@@ -226,7 +226,7 @@ def trough(w: pd.DataFrame, n: pd.DataFrame, ref_years=(2019,)) -> pd.DataFrame:
 
 
 def levels(w: pd.DataFrame, n: pd.DataFrame) -> pd.DataFrame:
-    """Means over the windows ending in Q1 2010 - Q1 2020 (Tables E.2 and E.3).
+    """Means over the windows ending in Q1 2010 - Q1 2020 (Table 1 of the letter and Table E.2).
 
     Net of renewals as in the decomposition (load) and in Chile's Table E.1: window by window,
     rho_k averaged over the year's three windows (one per monthly subsample) and capped at 90% of

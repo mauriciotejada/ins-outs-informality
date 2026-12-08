@@ -88,10 +88,7 @@ Table bodies are written by script 12 from the outputs of the scripts listed.
 | Tables C.1, C.2 | `tab_mc_stylized_{levels,betas}.tex` | 10 |
 | Table E.1 | `tab_insouts_levels.tex` | 04 |
 | Table E.2 | `tab_mexico_levels.tex` | 07, 08 |
-| Table E.3 | `tab_levels_compare.tex` | 04, 08 |
-| Table E.4 | `tab_letter_composition.tex` | 11 |
-| Table E.5 | `tab_insouts_informality.tex`, `tab_mexico_informality.tex` | 04, 08 |
-| Table E.6 | `tab_letter_boot.tex` | 11 |
+| Table E.3 | `tab_letter_composition.tex` | 11 |
 | Table F.1 | `tab_chile_hazards.tex` | 03 |
 | Table F.2 | `tab_roundtrip.tex` | 09 |
 | Figure E.1 | `insouts_chile_rates.pdf` | 04 |
@@ -102,9 +99,9 @@ Table bodies are written by script 12 from the outputs of the scripts listed.
 | Three-month Mexican panel (Appendix E) | `mexico_betas_panel3.csv` | 08 |
 | Self-employment entries and relative wage work-finding rate quoted in Section 4 (ages 15+) | `dls_flows.csv` | 02, 06, 15 |
 
-Tables B.1 and B.2 list survey variables and involve no computation. Scripts 04, 08 and 12 also
+Tables B.1 and B.2 list survey variables and involve no computation. Scripts 04 and 08 also
 write a decomposition of the 2020 collapse (`*covid*` and `mexico_trough.csv`), which the letter
-no longer reports. Tables 1 and 2 are also
+does not report. Tables 1 and 2 are also
 written to `../letter/tables/` when the manuscript sits next to this folder.
 
 ## Project structure
@@ -122,7 +119,6 @@ written to `../letter/tables/` when the manuscript sits next to this folder.
 │   ├── decomp.py             ins-and-outs decomposition
 │   └── sim.py                micro-simulation of the survey (Appendix C)
 ├── scripts/                  steps 01 to 15, run in order
-├── data/raw/                 raw microdata (not included)
 ├── data/derived/             harmonized data, written by scripts 01, 02, 05, 06
 └── output/                   tables, figures and released series, written by scripts 03-15
 ```

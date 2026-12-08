@@ -3,7 +3,7 @@
 # Institution: Universidad Diego Portales
 # Date:        December 4, 2026
 
-"""Step 11: bootstrap over dwellings of the contributions (Tables 2, E.4 and E.6).
+"""Step 11: bootstrap over dwellings of the contributions (Table 2 and Table E.3).
 
 The measures of scripts 04 (Chile) and 07-08 (Mexico) are functions of weighted sums by
 dwelling: stocks, short spells and matched pairs. A draw resamples dwellings with replacement,

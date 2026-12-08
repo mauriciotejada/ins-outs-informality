@@ -9,9 +9,6 @@ Writes output/tables/tab_*.tex. Tables 1 and 2 of the letter (tab_letter_levels,
 are also written to ../letter/tables when that folder exists. Captions are in the LaTeX sources.
 """
 
-import importlib.util
-from pathlib import Path
-
 import numpy as np
 import pandas as pd
 
@@ -62,13 +59,8 @@ def signed(x: float, d: int = 2) -> str:
     return f"${0:.{d}f}$" if float(out) == 0 else f"${out}$"  # no "-0.0"
 
 
-def with_range(r: pd.Series, name: str) -> str:
-    return (f"{signed(r[name])} {{\\scriptsize[{signed(r[name + ' min'])}, "
-            f"{signed(r[name + ' max'])}]}}")
-
-
 def insouts() -> None:
-    """Chile: Tables E.1 and E.5, and the 2020 collapse (not in the letter)."""
+    """Chile: Table E.1."""
     lev = pd.read_csv(TABLES / "insouts_chile_levels.csv", index_col=0)
     lines = []
     for k in STATES:
@@ -78,67 +70,12 @@ def insouts() -> None:
                      f"{num(v['in'], 4)} & {num(v['q'])} \\\\")
     write("tab_insouts_levels", lines)
 
-    b = pd.read_csv(TABLES / "insouts_chile_betas.csv")
-    b = b[b["period"] == "2012-2019"].set_index(["source", "series"])
-    margins = [("inflow F", "Formal inflow"), ("outflow F", "Formal outflow"),
-               ("inflow I", "Informal inflow"), ("outflow I", "Informal outflow")]
-    lines = []
-    for m, lab in margins:
-        lines.append(f"{lab} & " + " & ".join(with_range(b.loc[(s, "informality I/(F+I)")], m)
-                                              for s in SRC) + r" \\")
-    lines.append(r"\addlinespace")
-    lines.append("Fit (corr.\\ of 12-month changes) & "
-                 + " & ".join(num(b.loc[(s, "informality I/(F+I)"), "fit_corr"], 2) for s in SRC)
-                 + r" \\")
-    write("tab_insouts_informality", lines)
 
-    c = pd.read_csv(TABLES / "insouts_chile_covid_summary.csv").set_index(
-        ["horizon", "source", "series"])
-    pp = lambda x: signed(100 * x, 1)
-    trough, late = "trough (Jun-Aug 2020)", "late 2021 (Oct-Dec)"
-    lines = []
-    for hz, lab in [(trough, "June--August 2020"), (late, "October--December 2021")]:
-        if lines:
-            lines.append(r"\addlinespace")
-        obs = c.loc[(hz, SRC[0], "informality I/(F+I)"), "observed"]
-        lines.append(rf"\multicolumn{{6}}{{@{{}}l}}{{\emph{{{lab}}} (observed: {pp(obs)})}} \\")
-        for s in SRC:
-            r = c.loc[(hz, s, "informality I/(F+I)")]
-            lines.append(f"\\quad {s} & {pp(r['model'])} & "
-                         + " & ".join(pp(r[m]) for m in
-                                      ["inflow F", "outflow F", "inflow I", "outflow I"]) + r" \\")
-    write("tab_insouts_covid", lines)
-    lines = []
-    for k, lab in [("F", "Formal wage"), ("I", "Informal wage")]:
-        obs = c.loc[(trough, SRC[0], f"share {k}"), "observed"]
-        lines.append(rf"\multicolumn{{4}}{{@{{}}l}}{{\emph{{{lab}}} (observed: {pp(obs)})}} \\")
-        for s in SRC:
-            r = c.loc[(trough, s, f"share {k}")]
-            lines.append(f"\\quad {s} & {pp(r['model'])} & {pp(r['inflows'])} & "
-                         f"{pp(r['outflows'])} \\\\")
-    write("tab_insouts_covid_shares", lines)
+# ------------------------------------------------------------------ Mexico
 
-
-# ------------------------------------------------------------------ Mexico and the comparison
-
-def levels_compare() -> None:
-    """Tables E.3 (three-month windows ending in January-March) and E.2 (Mexico, annual)."""
-    path = Path(__file__).with_name("04_insouts_chile.py")
-    spec = importlib.util.spec_from_file_location("s04", path)
-    s04 = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(s04)
-    c = pd.read_csv(TABLES / "insouts_chile_monthly.csv", index_col=0).drop(columns="date")
-    c = s04.add_net(c)  # net of renewals as in Table E.1 and the decomposition
-    end = c.index + 3
-    c = c[(end % 12 < 3) & (end // 12 >= 2013) & (end // 12 <= 2019)]
+def mexico_levels() -> None:
+    """Table E.2 (Mexico, annual windows)."""
     m = pd.read_csv(TABLES / "mexico_levels.csv").set_index(["h", "state"])
-    lines = []
-    for k in STATES:
-        sc, snc, qc = c[f"sig_{k}"].mean(), c[f"sn_{k}"].mean(), c[f"q_{k}"].mean()
-        r = m.loc[(3, k)]
-        lines.append(f"{NAMES[k]} & {num(sc)} & {num(snc)} & {num(qc)} & {num(qc / snc, 1)} & "
-                     f"{num(r['sig'])} & {num(r['sn'])} & {num(r['q'])} & {num(r['q'] / r['sn'], 1)} \\\\")
-    write("tab_levels_compare", lines)
     lines = []
     for k in STATES:
         r = m.loc[(12, k)]
@@ -146,60 +83,6 @@ def levels_compare() -> None:
                      f"{num(r['rho'])} & {num(r['cn'], 4)} & {num(r['sn'])} & "
                      f"{num(r['in'], 4)} & {num(r['q'])} \\\\")
     write("tab_mexico_levels", lines)
-
-
-def mexico() -> None:
-    """Mexico: Table E.5, and the 2020 collapse (not in the letter)."""
-    b = pd.read_csv(TABLES / "mexico_betas.csv")
-    b = b[b["period"] == "2009-2019"].set_index(["source", "series"])
-    margins = [("inflow F", "Formal inflow"), ("outflow F", "Formal outflow"),
-               ("inflow I", "Informal inflow"), ("outflow I", "Informal outflow")]
-    lines = []
-    for mm, lab in margins:
-        lines.append(f"{lab} & " + " & ".join(with_range(b.loc[(s, "informality I/(F+I)")], mm)
-                                              for s in SRC) + r" \\")
-    lines.append(r"\addlinespace")
-    lines.append("Fit (corr.\\ of annual changes) & "
-                 + " & ".join(num(b.loc[(s, "informality I/(F+I)"), "fit_corr"], 2) for s in SRC)
-                 + r" \\")
-    write("tab_mexico_informality", lines)
-
-    c = pd.read_csv(TABLES / "mexico_covid.csv").set_index(["horizon", "source", "series"])
-    t = pd.read_csv(TABLES / "mexico_trough.csv").set_index("series")
-    pp = lambda x: signed(100 * x, 1)
-    cols = ["inflow F", "outflow F", "inflow I", "outflow I"]
-    lines = []
-    tr = t.loc["informality I/(F+I)"]
-    lines.append(rf"\multicolumn{{6}}{{@{{}}l}}{{\emph{{First to third quarter of 2020, panel only}} "
-                 rf"(observed: {pp(tr['observed'])})}} \\")
-    lines.append(r"\quad panel, six months & " + pp(tr["model"]) + " & "
-                 + " & ".join(pp(tr[x]) for x in cols) + r" \\")
-    for y1 in (2021, 2022):
-        hz = f"Q1 2020 - Q1 {y1}"
-        obs = c.loc[(hz, SRC[0], "informality I/(F+I)"), "observed"]
-        lines.append(r"\addlinespace")
-        lines.append(rf"\multicolumn{{6}}{{@{{}}l}}{{\emph{{First quarter of 2020 to first quarter of "
-                     rf"{y1}}} (observed: {pp(obs)})}} \\")
-        for s in SRC:
-            r = c.loc[(hz, s, "informality I/(F+I)")]
-            lab = "panel, 12 months" if s == "panel" else s
-            lines.append(f"\\quad {lab} & {pp(r['model'])} & " + " & ".join(pp(r[x]) for x in cols)
-                         + r" \\")
-    write("tab_mexico_covid", lines)
-    lines = []
-    for k, lab in [("F", "Formal wage"), ("I", "Informal wage")]:
-        hz = "Q1 2020 - Q1 2021"
-        obs = c.loc[(hz, SRC[0], f"share {k}"), "observed"]
-        lines.append(rf"\multicolumn{{4}}{{@{{}}l}}{{\emph{{{lab}}} (observed: {pp(obs)})}} \\")
-        for s in SRC:
-            r = c.loc[(hz, s, f"share {k}")]
-            lab2 = "panel, 12 months" if s == "panel" else s
-            lines.append(f"\\quad {lab2} & {pp(r['model'])} & {pp(r['inflows'])} & "
-                         f"{pp(r['outflows'])} \\\\")
-        r = t.loc[f"share {k}"]
-        lines.append(f"\\quad panel, Q1--Q3 2020 & {pp(r['model'])} & {pp(r['inflows'])} & "
-                     f"{pp(r['outflows'])} \\\\")
-    write("tab_mexico_covid_shares", lines)
 
 
 def roundtrips() -> None:
@@ -222,8 +105,6 @@ def roundtrips() -> None:
 # ------------------------------------------------------------------ the letter
 
 LETTER = TABLES.parents[2] / "letter" / "tables"
-MARGIN_ROWS = [("outflow F", "Formal outflow"), ("inflow F", "Formal inflow"),
-               ("outflow I", "Informal outflow"), ("inflow I", "Informal inflow")]
 MARGIN_ROWS6 = [("outflow F", "Formal wage, outflow"), ("inflow F", "Formal wage, inflow"),
                 ("outflow I", "Informal wage, outflow"), ("inflow I", "Informal wage, inflow"),
                 ("outflow S", "Self-employment, outflow"), ("inflow S", "Self-employment, inflow")]
@@ -258,11 +139,11 @@ def staying_bound() -> tuple[pd.Series, pd.Series]:
 
 
 def letter() -> None:
-    """Tables 1 and 2 of the letter and the bootstrap Tables E.4 and E.6 of the appendix.
+    """Tables 1 and 2 of the letter and the bootstrap Table E.3 of the appendix.
 
     Table 1: hazards from spell dates and from the panel, and the bound of Proposition 1(c).
-    Table 2: contributions to the formal wage share of employment, with 95% bootstrap intervals
-    (script 11).
+    Table 2: contributions to the formal wage share of employment, with bootstrap standard
+    errors (script 11).
     """
     c = pd.read_csv(TABLES / "insouts_chile_levels.csv", index_col=0)
     m = pd.read_csv(TABLES / "mexico_levels.csv").set_index(["h", "state"])
@@ -275,7 +156,7 @@ def letter() -> None:
     write_letter("tab_letter_levels", lines)
 
     b = pd.read_csv(TABLES / "bootstrap_summary.csv").set_index(["country", "source", "stat"])
-    interval = lambda r: f"{{\\scriptsize[{signed(r['lo'])}, {signed(r['hi'])}]}}"
+    stderr = lambda r: f"{{\\scriptsize({num(r['se'], 2)})}}"
     lines = []
     for mm, lab in MARGIN_ROWS6 + SUM_ROWS:
         if mm == SUM_ROWS[0][0]:
@@ -286,7 +167,7 @@ def letter() -> None:
                               ("cross-section", f"F/E: gap {mm}")):
                 r = b.loc[(ctry, src, stat)]
                 top.append(signed(r["point"]))
-                bot.append(interval(r))
+                bot.append(stderr(r))
         lines.append(f"{SHORT6.get(mm, lab)} & " + " & ".join(top) + r" \\")
         lines.append(" & " + " & ".join(bot) + r" \\[2pt]")
     lines.append(r"\addlinespace")
@@ -311,19 +192,6 @@ def letter() -> None:
         lines.append(r"\quad Fit & " + " & ".join(num(b.loc[(ctry, s, f"{short}: fit"), "point"], 2)
                                                  for ctry, s in cols) + r" \\")
     write("tab_letter_composition", lines)
-
-    lines = [f"{lab} & " + " & ".join(se(b.loc[(ctry, s, f'I/(F+I): {mm}')]) for ctry, s in cols) + r" \\"
-             for mm, lab in MARGIN_ROWS + SUM_ROWS]
-    lines.insert(len(MARGIN_ROWS), r"\addlinespace")
-    lines.append(r"\addlinespace")
-    ci = lambda r: f"{signed(r['point'])} {{\\scriptsize[{signed(r['lo'])}, {signed(r['hi'])}]}}"
-    gap = lambda ctry, s, mm: "--" if s == "panel" else ci(b.loc[(ctry, s, f"I/(F+I): gap {mm}")])
-    for mm, lab in (("outflow F", "Formal outflow"), ("outflows", "All outflows")):
-        lines.append(f"{lab}, difference & " + " & ".join(gap(ctry, s, mm) for ctry, s in cols) + r" \\")
-    lines.append(r"\addlinespace")
-    lines.append("Fit & " + " & ".join(num(b.loc[(ctry, s, "I/(F+I): fit"), "point"], 2)
-                                       for ctry, s in cols) + r" \\")
-    write("tab_letter_boot", lines)
 
 
 MC_DESIGNS = [("h=3", r"$h=3$, marginal share of wage jobs 0.2 (baseline)"),
@@ -381,8 +249,7 @@ def mc_stylized() -> None:
 def main() -> None:
     chile_hazards()
     insouts()
-    levels_compare()
-    mexico()
+    mexico_levels()
     roundtrips()
     letter()
     mc_stylized()
